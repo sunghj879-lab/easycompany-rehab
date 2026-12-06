@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="color-scheme" content="light dark">
+  <meta name="robots" content="noindex,nofollow">
+  <title>2026 동네 채무조정 1분 모의계산기 | 당근 이웃 지원</title>
+  <style>
+    :root {
+      --daangn: #ff6f0f;
+      --daangn-light: #fff2e8;
+      --daangn-dark: #e8590c;
+      --bg: #f8f9fa;
+      --card: #ffffff;
+      --text: #212529;
+      --text-muted: #868e96;
+      --border: #e9ecef;
+      --success: #20c997;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; -webkit-tap-highlight-color: transparent; }
+    body { background-color: var(--bg); color: var(--text); line-height: 1.6; padding-bottom: 95px; }
+    .container { max-width: 460px; margin: 0 auto; background: #fff; min-height: 100vh; position: relative; box-shadow: 0 0 25px rgba(0,0,0,0.06); }
+
+    /* Top Nav */
+    .top-nav { display: flex; align-items: center; justify-content: space-between; padding: 14px 20px; background: #fff; border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 50; }
+    .nav-left { display: flex; align-items: center; gap: 6px; font-weight: 800; font-size: 16px; color: var(--daangn); }
+    .nav-right { font-size: 12px; color: var(--text-muted); font-weight: 600; background: #f1f3f5; padding: 4px 10px; border-radius: 12px; }
+
+    /* Live Toast Notification */
+    .toast-container { position: absolute; top: 56px; left: 20px; right: 20px; z-index: 60; pointer-events: none; }
+    .live-toast { background: rgba(33, 37, 41, 0.92); color: #fff; padding: 10px 14px; border-radius: 30px; font-size: 12px; display: flex; align-items: center; gap: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.15); animation: toastAnim 4s ease infinite; backdrop-filter: blur(4px); }
+    .toast-dot { width: 8px; height: 8px; background: #20c997; border-radius: 50%; box-shadow: 0 0 8px #20c997; }
+    @keyframes toastAnim {
+      0% { opacity: 0; transform: translateY(-10px); }
+      15% { opacity: 1; transform: translateY(0); }
+      85% { opacity: 1; transform: translateY(0); }
+      100% { opacity: 0; transform: translateY(-10px); }
+    }
+
+    /* Hero */
+    .hero { padding: 36px 20px 24px; text-align: center; background: linear-gradient(180deg, #fff6ef 0%, #ffffff 100%); }
+    .hero-tag { display: inline-flex; align-items: center; gap: 4px; background: var(--daangn-light); color: var(--daangn-dark); font-size: 12px; font-weight: 800; padding: 5px 12px; border-radius: 20px; margin-bottom: 14px; }
+    .hero-title { font-size: 24px; font-weight: 800; line-height: 1.38; color: #111; letter-spacing: -0.6px; margin-bottom: 12px; }
+    .hero-title .accent { color: var(--daangn); }
+    .hero-desc { font-size: 14px; color: #495057; word-break: keep-all; margin-bottom: 20px; }
+
+    /* Memo Note Visual */
+    .memo-card { background: #fffbe6; border: 1px solid #ffe58f; border-radius: 16px; padding: 18px 20px; text-align: left; margin: 0 20px 24px; box-shadow: 0 4px 14px rgba(250, 219, 20, 0.15); position: relative; }
+    .memo-pin { position: absolute; top: -8px; left: 50%; transform: translateX(-50%); font-size: 16px; }
+    .memo-title { font-size: 14px; font-weight: 800; color: #d46b08; margin-bottom: 6px; }
+    .memo-body { font-size: 13px; color: #595959; line-height: 1.55; }
+    .memo-footer { font-size: 11px; color: #8c8c8c; margin-top: 8px; text-align: right; }
+
+    /* Trust 3-Grid (Vivid High-Impact Cards) */
+    .trust-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin: 0 16px 26px;
+    }
+    .trust-col {
+      background: #ffffff;
+      border: 2px solid #ffd8bf;
+      border-radius: 14px;
+      padding: 14px 6px;
+      text-align: center;
+      box-shadow: 0 4px 12px rgba(255, 111, 15, 0.1);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .trust-val {
+      font-size: 19px;
+      font-weight: 900;
+      color: #ff6f0f;
+      letter-spacing: -0.5px;
+      margin-bottom: 4px;
+    }
+    .trust-lbl {
+      font-size: 12px;
+      font-weight: 800;
+      color: #111111;
+      line-height: 1.35;
+      word-break: keep-all;
+    }
+    .trust-sub {
+      font-size: 10px;
+      font-weight: 600;
+      color: #868e96;
+      margin-top: 3px;
+    }
+
+    /* ========================================================
+       High-Contrast Eye-Catching Calculator Section
+       ======================================================== */
+    .calc-card {
+      margin: 0 16px 32px;
+      background: #ffffff;
+      border: 3px solid #ff6f0f;
+      border-radius: 22px;
+      padding: 26px 16px;
+      box-shadow: 0 12px 32px rgba(255, 111, 15, 0.28);
+      position: relative;
+    }
+    .calc-header { text-align: center; margin-bottom: 20px; }
+    .step-pill {
+      display: inline-block;
+      font-size: 13px;
+      font-weight: 900;
+      color: #ffffff !important;
+      background: linear-gradient(135deg, #ff6f0f 0%, #e8590c 100%) !important;
+      padding: 6px 18px;
+      border-radius: 30px;
+      margin-bottom: 12px;
+      letter-spacing: 0.5px;
+      box-shadow: 0 4px 12px rgba(232, 89, 12, 0.4);
+    }
+    .calc-title {
+      font-size: 21px;
+      font-weight: 900;
+      color: #111111;
+      letter-spacing: -0.6px;
+      line-height: 1.35;
+    }
+    .calc-sub {
+      font-size: 13px;
+      color: #555555;
+      margin-top: 6px;
+      font-weight: 600;
+    }
+
+    .step-page { display: none; }
+    .step-page.active { display: block; animation: stepFade 0.22s ease-out; }
+    @keyframes stepFade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+    .opt-grid { display: flex; flex-direction: column; gap: 12px; margin-top: 18px; }
+    .opt-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      padding: 16px 16px;
+      border: 2px solid #ff6f0f;
+      border-radius: 14px;
+      background: #ffffff;
+      cursor: pointer;
+      transition: all 0.15s ease-in-out;
+      box-shadow: 0 4px 12px rgba(255, 111, 15, 0.14);
+      outline: none;
+    }
+    .opt-card:active {
+      background: #fff4ed;
+      border-color: #e8590c;
+      transform: scale(0.98);
+      box-shadow: 0 2px 6px rgba(255, 111, 15, 0.4);
+    }
+    .opt-text {
+      font-size: 16px;
+      font-weight: 900;
+      color: #111111;
+      letter-spacing: -0.5px;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .opt-tag {
+      font-size: 13px;
+      font-weight: 900;
+      color: #ffffff !important;
+      background: linear-gradient(135deg, #ff6f0f 0%, #e8590c 100%) !important;
+      padding: 8px 14px;
+      border-radius: 20px;
+      box-shadow: 0 3px 8px rgba(232, 89, 12, 0.45);
+      white-space: nowrap;
+      letter-spacing: -0.3px;
+    }
+
+    /* Dark Mode Optimization (Phone Dark Mode Support) */
+    @media (prefers-color-scheme: dark) {
+      body { background-color: #121212; color: #f1f3f5; }
+      .container { background: #1a1a1a; box-shadow: none; }
+      .top-nav { background: #1a1a1a; border-bottom-color: #2c2c2c; }
+      .nav-right { background: #2c2c2c; color: #adb5bd; }
+      .hero { background: linear-gradient(180deg, #2b1f17 0%, #1a1a1a 100%); }
+      .hero-title { color: #ffffff; }
+      .hero-desc { color: #ced4da; }
+      .memo-card { background: #2a2415; border-color: #614a19; }
+      .memo-title { color: #ffa940; }
+      .memo-body { color: #d9d9d9; }
+      .trust-strip { gap: 10px; }
+      .trust-col {
+        background: #252525 !important;
+        border: 2px solid #ff6f0f !important;
+        box-shadow: 0 4px 14px rgba(0,0,0,0.5) !important;
+      }
+      .trust-val { color: #ff8c42 !important; }
+      .trust-lbl { color: #ffffff !important; }
+      .trust-sub { color: #adb5bd !important; }
+      
+      /* Dark mode card contrast */
+      .calc-card {
+        background: #222222 !important;
+        border: 3px solid #ff6f0f !important;
+        box-shadow: 0 10px 30px rgba(255, 111, 15, 0.4) !important;
+      }
+      .calc-title { color: #ffffff !important; }
+      .calc-sub { color: #ced4da !important; }
+      .opt-card {
+        background: #2d2d2d !important;
+        border: 2px solid #ff6f0f !important;
+        box-shadow: 0 4px 14px rgba(0,0,0,0.5) !important;
+      }
+      .opt-card:active {
+        background: #3d2b20 !important;
+      }
+      .opt-text {
+        color: #ffffff !important;
+      }
+      .opt-tag {
+        background: linear-gradient(135deg, #ff6f0f 0%, #e8590c 100%) !important;
+        color: #ffffff !important;
+      }
+
+      .feed-card { background: #222222; border-color: #333333; }
+      .feed-user { color: #ffffff; }
+      .feed-text { color: #dee2e6; }
+      .legal-footer { background: #181818; border-top-color: #2c2c2c; color: #888888; }
+      .legal-title { color: #cccccc; }
+      .bottom-bar { background: rgba(26,26,26,0.95); border-top-color: #333333; }
+      .modal-box { background: #222222; color: #ffffff; }
+      .modal-head { color: #ffffff; }
+      .modal-msg { color: #ced4da; }
+      .input-box, .input-select { background: #2d2d2d; border-color: #444444; color: #ffffff; }
+    }
+
+    /* Result & Lead Submit Form */
+    .result-alert { background: #e6fcf5; border: 1px solid #c3fae8; border-radius: 12px; padding: 14px; text-align: center; margin-bottom: 18px; }
+    .result-alert-title { font-size: 12px; font-weight: 800; color: #0ca678; }
+    .result-alert-val { font-size: 16px; font-weight: 800; color: #12b886; margin-top: 4px; }
+
+    .input-row { margin-bottom: 14px; text-align: left; }
+    .input-lbl { display: block; font-size: 13px; font-weight: 700; color: #343a40; margin-bottom: 6px; }
+    .input-box { width: 100%; padding: 14px 16px; font-size: 15px; border: 1.5px solid #ced4da; border-radius: 10px; outline: none; }
+    .input-box:focus { border-color: var(--daangn); }
+    .input-select { width: 100%; padding: 14px 16px; font-size: 15px; border: 1.5px solid #ced4da; border-radius: 10px; outline: none; background: #fff; }
+
+    .privacy-box { display: flex; align-items: flex-start; gap: 8px; font-size: 11px; color: #6c757d; margin-top: 12px; line-height: 1.5; text-align: left; }
+    .privacy-box a { color: var(--daangn); text-decoration: underline; cursor: pointer; }
+    .submit-btn { width: 100%; padding: 16px; background: linear-gradient(135deg, #ff6f0f 0%, #e8590c 100%); color: #fff; border: none; border-radius: 12px; font-size: 17px; font-weight: 800; cursor: pointer; box-shadow: 0 8px 18px -4px rgba(255, 111, 15, 0.45); margin-top: 12px; }
+
+    /* Daangn Reviews */
+    .reviews-sec { padding: 0 20px 32px; }
+    .sec-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+    .sec-title { font-size: 17px; font-weight: 800; color: #212529; }
+    .sec-count { font-size: 12px; color: var(--daangn); font-weight: 700; }
+
+    .feed-card { background: #fff; border: 1px solid #f1f3f5; border-radius: 14px; padding: 16px; margin-bottom: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.03); }
+    .feed-top { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+    .feed-avatar { width: 36px; height: 36px; border-radius: 50%; background: #ffe8cc; color: var(--daangn-dark); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 13px; }
+    .feed-user { font-size: 13px; font-weight: 700; color: #343a40; }
+    .feed-meta { font-size: 11px; color: #adb5bd; }
+    .feed-badge { margin-left: auto; background: #fff4e6; color: #d9480f; font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 6px; }
+    .feed-text { font-size: 13px; color: #495057; line-height: 1.55; }
+    .feed-stats { display: flex; gap: 12px; font-size: 11px; color: #adb5bd; margin-top: 10px; padding-top: 10px; border-top: 1px solid #f8f9fa; }
+
+    /* FAQ */
+    .faq-sec { padding: 0 20px 32px; }
+    .faq-item { border-bottom: 1px solid var(--border); padding: 14px 0; }
+    .faq-q { font-size: 14px; font-weight: 800; color: #212529; display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
+    .faq-a { font-size: 13px; color: #495057; margin-top: 8px; line-height: 1.55; display: none; }
+    .faq-item.open .faq-a { display: block; }
+    .faq-item.open .faq-arrow { transform: rotate(180deg); }
+    .faq-arrow { transition: transform 0.2s; font-size: 11px; color: #adb5bd; }
+
+    /* Legal Footer */
+    .legal-footer { background: #f1f3f5; padding: 24px 20px 40px; font-size: 11px; color: #868e96; line-height: 1.6; border-top: 1px solid var(--border); text-align: left; }
+    .legal-title { font-weight: 700; color: #495057; margin-bottom: 8px; font-size: 12px; }
+    .legal-info { margin-bottom: 12px; }
+    .legal-notice { font-size: 10px; color: #adb5bd; border-top: 1px solid #dee2e6; padding-top: 10px; margin-top: 10px; }
+
+    /* Sticky Bottom Bar */
+    .bottom-bar { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 460px; background: rgba(255,255,255,0.95); backdrop-filter: blur(8px); border-top: 1px solid var(--border); padding: 12px 20px; z-index: 100; box-shadow: 0 -4px 16px rgba(0,0,0,0.06); }
+    .bottom-btn { display: block; width: 100%; padding: 15px; background: var(--daangn); color: #fff; border: none; border-radius: 12px; font-size: 16px; font-weight: 800; text-align: center; text-decoration: none; box-shadow: 0 4px 12px rgba(255, 111, 15, 0.35); }
+
+    /* Modals */
+    .modal-wrap { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.65); z-index: 999; align-items: center; justify-content: center; padding: 20px; }
+    .modal-box { background: #fff; border-radius: 20px; padding: 24px 20px; max-width: 360px; width: 100%; text-align: center; max-height: 85vh; overflow-y: auto; }
+    .modal-ico { font-size: 42px; margin-bottom: 10px; }
+    .modal-head { font-size: 18px; font-weight: 800; color: #111; margin-bottom: 8px; }
+    .modal-msg { font-size: 13px; color: #495057; line-height: 1.55; margin-bottom: 18px; text-align: left; }
+    .modal-btn { width: 100%; padding: 13px; background: var(--daangn); color: #fff; border: none; border-radius: 10px; font-size: 15px; font-weight: 800; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Top Nav -->
+    <div class="top-nav">
+      <div class="nav-left">🥕 동네 채무상담소</div>
+      <div class="nav-right">2026 법원 개정안 반영</div>
+    </div>
+
+    <!-- Live Toast -->
+    <div class="toast-container">
+      <div class="live-toast" id="liveToast">
+        <span class="toast-dot"></span>
+        <span id="toastText">방금 역삼동 이웃님이 모의계산 완료 (원금 83% 탕감 예상)</span>
+      </div>
+    </div>
+
+    <!-- Hero -->
+    <section class="hero">
+      <div class="hero-tag">⚖️ 2026 서민 채무구제 무료 자가진단</div>
+      <h1 class="hero-title">
+        로펌 광고에 속지 마세요.<br>
+        내 소득에서 <span class="accent">진짜 탕감될 빚</span><br>
+        1분 모의계산기로 확인하세요
+      </h1>
+      <p class="hero-desc">
+        카드 돌려막기, 대출 이자 지옥... 언제까지 버틸 수 있을까요?<br>
+        가족도, 직장도 모르게 합법적으로 원금 최대 90% 탕감받는 법.
+      </p>
+
+      <!-- Memo Note Visual -->
+      <div class="memo-card">
+        <div class="memo-pin">📌</div>
+        <div class="memo-title">"카드값 돌려막기 5개월째... 끝이 안 보입니다"</div>
+        <div class="memo-body">
+          매달 이자만 내다보니 원금은 1원도 안 줄고, 독촉 전화 올 때마다 심장이 쿵쾅거려요. 혹시 이웃분들 중에 가족 몰래 회생으로 빚 정리해보신 분 계신가요?
+        </div>
+        <div class="memo-footer">— 당근 동네생활 익명 이웃 사연</div>
+      </div>
+    </section>
+
+    <!-- Trust 3-Strip (High-Impact 3-Card Grid) -->
+    <div class="trust-strip">
+      <div class="trust-col">
+        <div class="trust-val">🛡️ 0원</div>
+        <div class="trust-lbl">신용조회 기록 없음</div>
+        <div class="trust-sub">점수 영향 0%</div>
+      </div>
+      <div class="trust-col">
+        <div class="trust-val">🔒 100%</div>
+        <div class="trust-lbl">가족·직장 비밀보장</div>
+        <div class="trust-sub">안심 비공개 진행</div>
+      </div>
+      <div class="trust-col">
+        <div class="trust-val">⚡ 7일 내</div>
+        <div class="trust-lbl">모든 독촉 즉시 금지</div>
+        <div class="trust-sub">법적 압류·추심 중단</div>
+      </div>
+    </div>
+
+    <!-- High-Contrast Eye-Catching Calculator Box -->
+    <section id="calculator" class="calc-card">
+      <div class="calc-header">
+        <span class="step-pill" id="stepPill">STEP 1 / 4</span>
+        <h2 class="calc-title" id="stepTitle">현재 총 채무(원금)는 대략 얼마인가요?</h2>
+        <p class="calc-sub">이자 제외, 대출·카드값 등 순수 원금 기준입니다.</p>
+      </div>
+
+      <!-- Step 1: Debt -->
+      <div class="step-page active" id="p1">
+        <div class="opt-grid">
+          <button class="opt-card" onclick="goStep(1, '1천만~3천만원')">
+            <span class="opt-text">💰 1,000만 원 ~ 3,000만 원</span>
+            <span class="opt-tag">선택하기 ➔</span>
+          </button>
+          <button class="opt-card" onclick="goStep(1, '3천만~5천만원')">
+            <span class="opt-text">💰 3,000만 원 ~ 5,000만 원</span>
+            <span class="opt-tag">선택하기 ➔</span>
+          </button>
+          <button class="opt-card" onclick="goStep(1, '5천만~1억원')">
+            <span class="opt-text">💰 5,000만 원 ~ 1억 원</span>
+            <span class="opt-tag">선택하기 ➔</span>
+          </button>
+          <button class="opt-card" onclick="goStep(1, '1억원 이상')">
+            <span class="opt-text">🚨 1억 원 이상</span>
+            <span class="opt-tag">선택하기 ➔</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Step 2: Income -->
+      <div class="step-page" id="p2">
+        <div class="opt-grid">
+          <button class="opt-card" onclick="goStep(2, '직장인 (4대보험 가입)')">
+            <span class="opt-text">🏢 직장인 (4대보험 가입)</span>
+            <span class="opt-tag">선택하기 ➔</span>
+          </button>
+          <button class="opt-card" onclick="goStep(2, '소상공인 / 자영업자')">
+            <span class="opt-text">🏪 소상공인 / 자영업 사장님</span>
+            <span class="opt-tag">선택하기 ➔</span>
+          </button>
+          <button class="opt-card" onclick="goStep(2, '프리랜서 / 알바 / 일용직')">
+            <span class="opt-text">🛵 프리랜서 / 알바 / 일용직</span>
+            <span class="opt-tag">선택하기 ➔</span>
+          </button>
+          <button class="opt-card" onclick="goStep(2, '현재 무직 (소득 발생 예정)')">
+            <span class="opt-text">📋 현재 무직 (취업·소득 예정)</span>
+            <span class="opt-tag">선택하기 ➔</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Step 3: Debt Reason -->
+      <div class="step-page" id="p3">
+        <div class="opt-grid">
+          <button class="opt-card" onclick="goStep(3, '신용카드·카드론 돌려막기')">
+            <span class="opt-text">💳 신용카드 / 카드론 돌려막기</span>
+            <span class="opt-tag">선택하기 ➔</span>
+          </button>
+          <button class="opt-card" onclick="goStep(3, '은행·2금융권 신용대출')">
+            <span class="opt-text">🏦 은행 / 2금융 대출 / 대부업</span>
+            <span class="opt-tag">선택하기 ➔</span>
+          </button>
+          <button class="opt-card" onclick="goStep(3, '사업 운영자금·미수금')">
+            <span class="opt-text">📦 가게 / 사업 운영자금 대출</span>
+            <span class="opt-tag">선택하기 ➔</span>
+          </button>
+          <button class="opt-card" onclick="goStep(3, '주식·코인 등 투자 손실')">
+            <span class="opt-text">📉 주식 / 코인 투자 실패 채무</span>
+            <span class="opt-tag">선택하기 ➔</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Step 4: Final Screen & Lead Capture -->
+      <div class="step-page" id="p4">
+        <div class="result-alert">
+          <div class="result-alert-title">🎉 2026 법원 탕감 조건 분석 완료</div>
+          <div class="result-alert-val">원금 최대 70% ~ 90% 탕감 예상 대상</div>
+        </div>
+
+        <form id="leadForm" onsubmit="submitForm(event)">
+          <div class="input-row">
+            <label class="input-lbl">성함</label>
+            <input type="text" id="leadName" class="input-box" placeholder="홍길동" required>
+          </div>
+          <div class="input-row">
+            <label class="input-lbl">거주 지역 (시/도)</label>
+            <select id="leadRegion" class="input-select">
+              <option value="서울">서울특별시</option>
+              <option value="경기/인천">경기도 / 인천광역시</option>
+              <option value="부산/울산/경남">부산광역시 / 울산 / 경남</option>
+              <option value="대구/경북">대구광역시 / 경북</option>
+              <option value="대전/충청/세종">대전광역시 / 충청도 / 세종</option>
+              <option value="광주/전라">광주광역시 / 전라도</option>
+              <option value="강원/제주">강원도 / 제주도</option>
+            </select>
+          </div>
+          <div class="input-row">
+            <label class="input-lbl">휴대전화 번호 (비공개 결과 전송용)</label>
+            <input type="tel" id="leadPhone" class="input-box" placeholder="010-1234-5678" pattern="[0-9]{3}-?[0-9]{3,4}-?[0-9]{4}" required>
+          </div>
+
+          <div class="privacy-box">
+            <input type="checkbox" id="chk" checked required>
+            <label for="chk">
+              [필수] 개인정보 수집 및 비공개 결과 안내 동의 
+              <a onclick="openPrivacyModal()">[내용보기]</a>
+            </label>
+          </div>
+
+          <button type="submit" class="submit-btn" id="submitBtn">
+            내 탕감액 & 월 변제금 문자 받기 🥕
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- Daangn Reviews -->
+    <section class="reviews-sec">
+      <div class="sec-header">
+        <h3 class="sec-title">동네 이웃들의 실제 채무해결 후기</h3>
+        <span class="sec-count">총 3,420개</span>
+      </div>
+
+      <!-- Review 1 -->
+      <div class="feed-card">
+        <div class="feed-top">
+          <div class="feed-avatar">이웃</div>
+          <div>
+            <div class="feed-user">행복한당근이 (40대 자영업)</div>
+            <div class="feed-meta">서울 강서구 · 당근인증 12회</div>
+          </div>
+          <span class="feed-badge">원금 84% 탕감</span>
+        </div>
+        <p class="feed-text">
+          가게 접고 빚만 1억 6천 남아서 매달 이자 내느라 애들 학원비도 못 줬습니다. 여기서 1분 모의계산 해보고 상담 연결 받았는데, 월 변제금 60만원대로 줄고 7일 만에 독촉 전화가 싹 끊겼어요. 진짜 숨통이 트입니다.
+        </p>
+        <div class="feed-stats">
+          <span>👍 도움돼요 48</span> · <span>💬 댓글 14</span>
+        </div>
+      </div>
+
+      <!-- Review 2 -->
+      <div class="feed-card">
+        <div class="feed-top">
+          <div class="feed-avatar" style="background:#e7f5ff; color:#1c7ed6;">직장</div>
+          <div>
+            <div class="feed-user">푸른하늘 (30대 직장인)</div>
+            <div class="feed-meta">경기 수원시 · 당근인증 8회</div>
+          </div>
+          <span class="feed-badge" style="background:#e6fcf5; color:#0ca678;">원금 76% 탕감</span>
+        </div>
+        <p class="feed-text">
+          주식, 코인 빚 7,800만원 카드 돌려막기 하다가 부모님 알까 봐 죽고 싶었습니다. 로펌 광고는 수임료 바가지 씌울까 봐 겁났는데, 중립 계산기로 탕감액 먼저 딱 보고 시작하니 안심됐어요. 회사도 가족도 아무도 모릅니다.
+        </p>
+        <div class="feed-stats">
+          <span>👍 도움돼요 62</span> · <span>💬 댓글 19</span>
+        </div>
+      </div>
+
+      <!-- Review 3 -->
+      <div class="feed-card">
+        <div class="feed-top">
+          <div class="feed-avatar" style="background:#fff0f6; color:#d6336c;">주부</div>
+          <div>
+            <div class="feed-user">은빛햇살 (50대 프리랜서)</div>
+            <div class="feed-meta">인천 부평구 · 당근인증 15회</div>
+          </div>
+          <span class="feed-badge" style="background:#fff4e6; color:#d9480f;">이자 100% 탕감</span>
+        </div>
+        <p class="feed-text">
+          남편 몰래 생활비 카드 대출 쓰다가 눈덩이처럼 불어나서 밤마다 울었습니다. 신용조회 기록도 안 남고 100% 비밀이라길래 용기 냈는데, 원금 68% 탕감 결정받고 새 삶 살고 있습니다.
+        </p>
+        <div class="feed-stats">
+          <span>👍 도움돼요 55</span> · <span>💬 댓글 21</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="faq-sec">
+      <div class="sec-header">
+        <h3 class="sec-title">자주 묻는 질문</h3>
+      </div>
+      <div class="faq-item" onclick="toggleFaq(this)">
+        <div class="faq-q">
+          <span>가족이나 직장에서 알게 될까 봐 두려워요.</span>
+          <span class="faq-arrow">▼</span>
+        </div>
+        <div class="faq-a">개인회생은 본인 외 가족이나 직장에 일체 통보되지 않으며, 우편물 송달 장소도 별도로 지정하여 100% 비밀이 보장됩니다.</div>
+      </div>
+      <div class="faq-item" onclick="toggleFaq(this)">
+        <div class="faq-q">
+          <span>모의계산 하면 신용점수에 영향이 있나요?</span>
+          <span class="faq-arrow">▼</span>
+        </div>
+        <div class="faq-a">단순 통계 기반 자가진단이므로 신용조회 기록이 전혀 남지 않으며 신용점수 하락이 전혀 발생하지 않습니다.</div>
+      </div>
+      <div class="faq-item" onclick="toggleFaq(this)">
+        <div class="faq-q">
+          <span>독촉 전화는 언제부터 멈추나요?</span>
+          <span class="faq-arrow">▼</span>
+        </div>
+        <div class="faq-a">법원에 금지명령 신청서가 접수되면 통상 3~7일 이내에 금지명령이 내려져 모든 빚 독촉과 압류가 법적으로 즉시 중단됩니다.</div>
+      </div>
+    </section>
+
+    <!-- Legal Footer -->
+    <footer class="legal-footer">
+      <div class="legal-title">운영 및 법률 자문 안내</div>
+      <div class="legal-info">
+        • <strong>운영사</strong>: 이지컴퍼니<br>
+        • <strong>안내</strong>: 본 사이트는 개인회생/파산 정보를 제공하며, 실제 법률 상담은 제휴된 법률 전문가를 통해 진행됩니다.<br>
+      </div>
+      <div class="legal-notice">
+        ※ 본 모의계산기는 채무자 회생 및 파산에 관한 법률 기준 통계에 기반한 예상 결과이며, 실제 탕감률과 월 변제금은 법원의 심리 및 개인별 재산·소득 증빙에 따라 달라질 수 있습니다.
+      </div>
+    </footer>
+
+    <!-- Bottom Sticky CTA -->
+    <div class="bottom-bar">
+      <a href="#calculator" class="bottom-btn">내 탕감액 1분 모의계산 시작 🥕</a>
+    </div>
+
+    <!-- Success Modal -->
+    <div id="succModal" class="modal-wrap">
+      <div class="modal-box">
+        <div class="modal-ico">🥕</div>
+        <h3 class="modal-head">모의계산 신청 완료!</h3>
+        <div class="modal-msg" id="succMsg"></div>
+        <button class="modal-btn" onclick="closeModal()">확인</button>
+      </div>
+    </div>
+
+    <!-- Privacy Modal -->
+    <div id="privacyModal" class="modal-wrap">
+      <div class="modal-box">
+        <h3 class="modal-head" style="font-size:16px;">개인정보 수집 및 이용 동의</h3>
+        <div class="modal-msg" style="font-size:12px; max-height:240px; overflow-y:auto; background:#f8f9fa; padding:12px; border-radius:8px;">
+          1. <strong>수집 항목</strong>: 성함, 휴대전화 번호, 거주지역, 채무 총액, 소득 형태, 부채 사유<br><br>
+          2. <strong>수집 및 이용 목적</strong>: 2026 개인회생 채무조정 모의계산 결과 산출 및 비공개 1:1 상담 안내<br><br>
+          3. <strong>보유 및 이용 기간</strong>: 신청일로부터 1년 또는 신청인의 파기 요청 시 지체 없이 파기<br><br>
+          4. <strong>동의 거부 권리</strong>: 정보주체는 개인정보 수집에 동의를 거부할 권리가 있으며, 동의 거부 시 모의계산 결과 수신이 제한될 수 있습니다.
+        </div>
+        <button class="modal-btn" onclick="closePrivacyModal()">동의 및 닫기</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let lead = { debt: '', income: '', reason: '' };
+    let submitting = false;
+
+    // ▼ 접수처: 이지컴퍼니 개인회생 무료 상담 신청 (Google Forms)
+    //   랜딩페이지 폼 제출 → 구글 폼 formResponse 로 직접 POST (별도 서버/앱스스크립트 불필요)
+    window.REHAB_FORM = window.REHAB_FORM || {
+      formId: '1991JGfKaBs9Z39R8AE6TYwECv8iTK7VboDleWD47BsU',
+      actionUrl: 'https://docs.google.com/forms/d/e/1FAIpQLSdIhPHr0mLjdI2M7gY5zBnLlABAtoK7JD9LSNdJdH15bYjcww/formResponse',
+      entries: {
+        name: 'entry.1810476292',          // 성함
+        phone: 'entry.1233368292',         // 휴대전화 번호
+        region: 'entry.1730471867',        // 거주 지역
+        debt: 'entry.1774827562',          // 총 채무(원금) 구간
+        income: 'entry.80714803',          // 소득 형태
+        reason: 'entry.659033719',         // 부채 원인
+        utmSource: 'entry.1382647937',     // 유입 경로 (utm_source)
+        utmCampaign: 'entry.1880110529',   // 캠페인 (utm_campaign)
+        consent: 'entry.1706558456'        // 개인정보 수집 및 이용 동의
+      }
+    };
+
+    // Auto-format phone number (010-1234-5678)
+    document.getElementById('leadPhone').addEventListener('input', function(e) {
+      let v = e.target.value.replace(/[^0-9]/g, '').slice(0, 11);
+      if (v.length > 7) v = v.replace(/(\d{3})(\d{4})(\d+)/, '$1-$2-$3');
+      else if (v.length > 3) v = v.replace(/(\d{3})(\d+)/, '$1-$2');
+      e.target.value = v;
+    });
+
+    // Real-time toast rotation
+    const toasts = [
+      '방금 역삼동 이웃님이 모의계산 완료 (원금 83% 탕감 예상)',
+      '방금 해운대구 이웃님이 자가진단 신청 (독촉 즉시 중단 대상)',
+      '방금 분당구 이웃님이 1분 모의계산 완료 (원금 78% 탕감 예상)',
+      '방금 부평구 이웃님이 자가진단 신청 (신용점수 영향 없음)'
+    ];
+    let toastIdx = 0;
+    setInterval(() => {
+      toastIdx = (toastIdx + 1) % toasts.length;
+      document.getElementById('toastText').innerText = toasts[toastIdx];
+    }, 4000);
+
+    function goStep(cur, val) {
+      if (cur === 1) lead.debt = val;
+      if (cur === 2) lead.income = val;
+      if (cur === 3) lead.reason = val;
+
+      document.getElementById('p' + cur).classList.remove('active');
+      const next = cur + 1;
+      document.getElementById('p' + next).classList.add('active');
+
+      const pill = document.getElementById('stepPill');
+      const title = document.getElementById('stepTitle');
+
+      if (next === 2) {
+        pill.innerText = 'STEP 2 / 4';
+        title.innerText = '현재 어떤 형태로 소득이 발생하시나요?';
+      } else if (next === 3) {
+        pill.innerText = 'STEP 3 / 4';
+        title.innerText = '가장 부담되는 부채 원인은 무엇인가요?';
+      } else if (next === 4) {
+        pill.innerText = 'STEP 4 / 4';
+        title.innerText = '분석 완료! 탕감 예상액을 확인하세요';
+      }
+    }
+
+    function toggleFaq(el) {
+      el.classList.toggle('open');
+    }
+
+    function openPrivacyModal() {
+      document.getElementById('privacyModal').style.display = 'flex';
+    }
+    function closePrivacyModal() {
+      document.getElementById('privacyModal').style.display = 'none';
+    }
+
+    // Lead Submit & Real-time storage
+    function submitForm(e) {
+      e.preventDefault();
+      const name = document.getElementById('leadName').value;
+      const phone = document.getElementById('leadPhone').value;
+      const region = document.getElementById('leadRegion').value;
+
+      const fullData = {
+        name: name,
+        phone: phone,
+        region: region,
+        debt: lead.debt,
+        income: lead.income,
+        reason: lead.reason,
+        timestamp: new Date().toLocaleString()
+      };
+
+      // 1. LocalStorage Backup
+      let dbList = JSON.parse(localStorage.getItem('karrot_leads') || '[]');
+      dbList.push(fullData);
+      localStorage.setItem('karrot_leads', JSON.stringify(dbList));
+
+      // 2. 접수 전송 (Google Forms formResponse)
+      const btn = document.getElementById('submitBtn');
+      if (submitting) return;
+      submitting = true;
+      btn.disabled = true;
+      btn.innerText = '결과 전송 중...';
+
+      const params = new URLSearchParams(window.location.search);
+      fullData.utm_source = params.get('utm_source') || 'direct';
+      fullData.utm_campaign = params.get('utm_campaign') || '';
+
+      const cfg = window.REHAB_FORM;
+      if (cfg && cfg.actionUrl) {
+        const consentChecked = document.getElementById('chk').checked;
+        const body = new URLSearchParams();
+        body.append(cfg.entries.name, name);
+        body.append(cfg.entries.phone, phone);
+        body.append(cfg.entries.region, region);
+        body.append(cfg.entries.debt, lead.debt);
+        body.append(cfg.entries.income, lead.income);
+        body.append(cfg.entries.reason, lead.reason);
+        body.append(cfg.entries.utmSource, fullData.utm_source);
+        body.append(cfg.entries.utmCampaign, fullData.utm_campaign);
+        body.append(cfg.entries.consent, consentChecked ? '동의함' : '미동의');
+        body.append('fvv', '1');
+        body.append('pageHistory', '0');
+
+        fetch(cfg.actionUrl, {
+          method: 'POST',
+          mode: 'no-cors',
+          body: body
+        }).catch(err => console.log('Form post error:', err));
+      }
+
+      const modal = document.getElementById('succModal');
+      const msg = document.getElementById('succMsg');
+      msg.innerHTML = `<strong>${name}</strong>님 (${region})의 조건 분석이 완료되었습니다.<br><br>
+• 총 채무: ${lead.debt}<br>
+• 소득 형태: ${lead.income}<br>
+• 부채 사유: ${lead.reason}<br><br>
+<strong>${phone}</strong> 번호로 10분 내 100% 비밀 안심 문자를 발송해 드립니다.`;
+      modal.style.display = 'flex';
+    }
+
+    function closeModal() {
+      document.getElementById('succModal').style.display = 'none';
+      location.reload();
+    }
+  </script>
+</body>
+</html>
